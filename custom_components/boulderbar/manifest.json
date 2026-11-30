@@ -1,7 +1,13 @@
 {
   "domain": "boulderbar",
   "name": "BoulderBar",
-  "codeowners": ["@duhaume"],
+  "categories": [
+    "local_services",
+    "presence_location"
+  ],
+  "codeowners": [
+    "@duhaume"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/Duhaume/ha-boulderbar",
