@@ -9,12 +9,20 @@ Custom integration for the Austrian [BoulderBar](https://boulderbar.net) climbin
 
 ## Installation
 
-HACS → Custom repositories → `https://github.com/Duhaume/home-assitant-boulderbar-integration` (type *Integration*), install, restart, then
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Duhaume&repository=ha-boulderbar&category=integration)
+
+Or in HACS: ⋮ → *Custom repositories* → `https://github.com/Duhaume/ha-boulderbar`, type *Integration*. Download **BoulderBar**, restart Home Assistant, then
 *Settings → Devices & services → Add integration → BoulderBar*.
 
 Manual: copy `custom_components/boulderbar` into your `config/custom_components/`.
 
 > Upgrading from 1.x: remove the `boulderbar:` block from `configuration.yaml` and delete the old `sensor.boulderbar_*` entities before adding the integration, so the new ones keep the same entity IDs.
+
+## Screenshots
+
+| Options | Subscription | Kletterkarte device |
+| -- | -- | -- |
+| ![Options menu](docs/options.png) | ![Subscription](docs/abonnement.png) | ![Kletterkarte](docs/kletterkarte.png) |
 
 ## Configuration UI
 
@@ -77,6 +85,10 @@ cards:
       - sensor.kletterkarte_fin_d_abonnement
       - button.kletterkarte_ajouter_une_seance
 ```
+
+## Disclaimer
+
+Unofficial integration, not affiliated with boulderbar. Capacity comes from the public endpoint used by boulderbar.net.
 
 ## Development
 

@@ -4,10 +4,10 @@
   "codeowners": ["@duhaume"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/Duhaume/home-assitant-boulderbar-integration",
+  "documentation": "https://github.com/Duhaume/ha-boulderbar",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Duhaume/home-assitant-boulderbar-integration/issues",
+  "issue_tracker": "https://github.com/Duhaume/ha-boulderbar/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "2.1.0"
