@@ -1,4 +1,4 @@
-"""Boutons : séance manuelle, nouvelle carte."""
+"""Bouton : ajouter une séance à la main."""
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
@@ -14,28 +14,15 @@ async def async_setup_entry(
     entry: BoulderBarConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    card = entry.runtime_data.card
     async_add_entities(
-        [
-            AddVisitButton(entry, card, "add_visit", "Ajouter une séance"),
-            NewCardButton(entry, card, "new_card", "Nouvelle carte"),
-        ]
+        [AddVisitButton(entry, entry.runtime_data.card, "add_visit", "Ajouter une séance")]
     )
 
 
 class AddVisitButton(KarteEntity, ButtonEntity):
-    """Ajoute une séance au tarif actuel (remplace input_button.kletterzeit)."""
+    """Ajoute une séance au tarif actuel (compte toujours, même déjà venu aujourd'hui)."""
 
     _attr_icon = "mdi:plus-circle"
 
     async def async_press(self) -> None:
         self.card.add_visit("manual")
-
-
-class NewCardButton(KarteEntity, ButtonEntity):
-    """Remet séances et valeur cumulée à zéro. Prix et date de fin inchangés."""
-
-    _attr_icon = "mdi:card-plus"
-
-    async def async_press(self) -> None:
-        self.card.reset_card()

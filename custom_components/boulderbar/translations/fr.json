@@ -3,14 +3,9 @@
     "step": {
       "user": {
         "title": "BoulderBar",
+        "description": "Choisis les salles dont l'affluence est récupérée. Tarifs, abonnement et présence se règlent ensuite dans « Configurer ».",
         "data": {
-          "locations": "Salles suivies (affluence)",
-          "person": "Personne suivie",
-          "zones": "Zones des salles (entrée = séance)",
-          "notify_service": "Service de notification (ex. notify.mobile_app_pixel_10a)",
-          "expiry_message": "Message à l'expiration",
-          "reduced_until_hour": "Tarif réduit en semaine jusqu'à (heure)",
-          "one_visit_per_day": "Une seule séance par jour via les zones"
+          "locations": "Salles"
         }
       }
     },
@@ -20,17 +15,110 @@
   },
   "options": {
     "step": {
+      "salles": {
+        "title": "Salles suivies",
+        "description": "Une sonde d'affluence par salle cochée.",
+        "data": {
+          "locations": "Salles"
+        }
+      },
+      "tarifs": {
+        "title": "Prix de la séance",
+        "description": "Tarif officiel pour ce profil ({as_of}) : {normal} normal, {happy} Happy Hour. Laisse les champs de prix vides pour suivre la grille officielle. Après un changement de région ou de catégorie, rouvre cet écran pour voir les tarifs correspondants.",
+        "data": {
+          "region": "Région",
+          "category": "Catégorie",
+          "price_normal": "Prix normal (vide = officiel)",
+          "price_happy": "Prix Happy Hour (vide = officiel)",
+          "happy_hour_until": "Fin de la Happy Hour",
+          "workday_entity": "Capteur jours ouvrés (optionnel, exclut les fériés)"
+        }
+      },
+      "abonnement": {
+        "title": "Abonnement",
+        "description": "Tarifs officiels ({as_of}) : {prices}. Prix vide = tarif officiel. La fin est calculée depuis le début, sauf si tu la saisis.",
+        "data": {
+          "card_duration": "Durée",
+          "card_start": "Début",
+          "card_price": "Prix payé (vide = officiel)",
+          "card_end": "Fin (optionnel)",
+          "reset_counters": "Nouvelle carte : remettre séances et valeur cumulée à zéro"
+        }
+      },
+      "presence": {
+        "title": "Détection de présence",
+        "description": "Une séance est comptée quand la personne entre dans le rayon d'une salle (coordonnées GPS intégrées).",
+        "data": {
+          "person": "Personne",
+          "radius": "Rayon par défaut",
+          "one_visit_per_day": "Une seule séance par jour (GPS)"
+        }
+      },
+      "coordonnees": {
+        "title": "Coordonnées des salles",
+        "data": {
+          "gym": "Salle"
+        }
+      },
+      "coordonnees_salle": {
+        "title": "{gym}",
+        "description": "Déplace le point et ajuste le rayon.",
+        "data": {
+          "location": "Position",
+          "restore_default": "Revenir aux coordonnées par défaut"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "data": {
+          "notify_service": "Service (ex. notify.mobile_app_pixel_10a)",
+          "notify_time": "Heure d'envoi le jour de fin",
+          "expiry_message": "Message"
+        }
+      },
       "init": {
         "title": "BoulderBar",
-        "data": {
-          "locations": "Salles suivies (affluence)",
-          "person": "Personne suivie",
-          "zones": "Zones des salles (entrée = séance)",
-          "notify_service": "Service de notification (ex. notify.mobile_app_pixel_10a)",
-          "expiry_message": "Message à l'expiration",
-          "reduced_until_hour": "Tarif réduit en semaine jusqu'à (heure)",
-          "one_visit_per_day": "Une seule séance par jour via les zones"
+        "menu_options": {
+          "salles": "Salles suivies",
+          "tarifs": "Prix de la séance & Happy Hour",
+          "abonnement": "Abonnement",
+          "presence": "Détection de présence",
+          "coordonnees": "Coordonnées des salles",
+          "notifications": "Notifications",
+          "save": "💾 Enregistrer"
         }
+      }
+    },
+    "error": {
+      "price_required": "Prix obligatoire pour une durée personnalisée",
+      "end_required": "Date de fin obligatoire pour une durée personnalisée",
+      "start_required": "Date de début obligatoire"
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "wien": "Wien & St. Pölten",
+        "west": "Salzburg & Linz"
+      }
+    },
+    "category": {
+      "options": {
+        "adult": "Adulte",
+        "student": "Étudiant",
+        "youth": "Jeune (14–17)",
+        "child": "Enfant (0–13)"
+      }
+    },
+    "duration": {
+      "options": {
+        "none": "Pas d'abonnement",
+        "1": "1 mois",
+        "3": "3 mois",
+        "6": "6 mois",
+        "12": "12 mois (Jahreskarte)",
+        "ticket": "Boulderticket (12 mois, toute l'Autriche)",
+        "custom": "Personnalisé"
       }
     }
   }

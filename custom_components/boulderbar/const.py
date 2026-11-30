@@ -1,6 +1,7 @@
 """Constantes de l'intégration BoulderBar."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Final
 
@@ -9,38 +10,102 @@ DOMAIN: Final = "boulderbar"
 API_URL: Final = "https://boulderbar.net/wp-json/boulderbar/v1/capacity"
 SCAN_INTERVAL: Final = timedelta(minutes=5)
 
-# id API -> nom affiché
-LOCATIONS: Final[dict[str, str]] = {
-    "260": "Linz",
-    "261": "Salzburg",
-    "262": "Hannovergasse",
-    "263": "Hauptbahnhof",
-    "264": "Seestadt",
-    "265": "Wienerberg",
-    "284": "St. Pölten",
+REGION_WIEN: Final = "wien"  # Wien & St. Pölten
+REGION_WEST: Final = "west"  # Salzburg & Linz
+
+
+@dataclass(frozen=True)
+class Gym:
+    name: str
+    region: str
+    latitude: float
+    longitude: float
+
+
+# id API -> salle. Coordonnées approximatives (modifiables dans les options).
+GYMS: Final[dict[str, Gym]] = {
+    "262": Gym("Hannovergasse", REGION_WIEN, 48.23139, 16.36778),
+    "263": Gym("Hauptbahnhof", REGION_WIEN, 48.18380, 16.38010),
+    "264": Gym("Seestadt", REGION_WIEN, 48.22650, 16.50850),
+    "265": Gym("Wienerberg", REGION_WIEN, 48.17050, 16.33850),
+    "284": Gym("St. Pölten", REGION_WIEN, 48.21600, 15.62900),
+    "260": Gym("Linz", REGION_WEST, 48.27000, 14.25600),
+    "261": Gym("Salzburg", REGION_WEST, 47.81500, 13.05700),
 }
 
-# Clés de configuration / options
+CATEGORIES: Final = ("adult", "student", "youth", "child")
+DURATIONS: Final = ("none", "1", "3", "6", "12", "ticket", "custom")
+# Nombre de mois par durée d'abonnement
+DURATION_MONTHS: Final = {"1": 1, "3": 3, "6": 6, "12": 12, "ticket": 12}
+
+# Grille officielle boulderbar.net/preise (relevée en novembre 2026)
+PRICES_AS_OF: Final = "11/2026"
+SINGLE_PRICES: Final[dict[str, dict[str, tuple[float, float]]]] = {
+    # catégorie: (normal, happy hour)
+    REGION_WIEN: {
+        "adult": (14.5, 12.3),
+        "student": (13.1, 11.1),
+        "youth": (11.6, 9.3),
+        "child": (10.3, 8.2),
+    },
+    REGION_WEST: {
+        "adult": (13.9, 11.7),
+        "student": (12.5, 10.1),
+        "youth": (11.2, 8.9),
+        "child": (9.9, 7.4),
+    },
+}
+ABO_PRICES: Final[dict[str, dict[str, dict[str, float]]]] = {
+    REGION_WIEN: {
+        "adult": {"1": 110, "3": 260, "6": 440, "12": 645, "ticket": 700},
+        "student": {"1": 100, "3": 235, "6": 400, "12": 590, "ticket": 635},
+        "youth": {"1": 70, "3": 165, "6": 280, "12": 410, "ticket": 445},
+        "child": {"3": 115, "6": 195, "12": 290, "ticket": 315},
+    },
+    REGION_WEST: {
+        "adult": {"1": 113, "3": 265, "6": 430, "12": 620, "ticket": 675},
+        "student": {"1": 102, "3": 235, "6": 385, "12": 565, "ticket": 610},
+        "youth": {"1": 91, "3": 170, "6": 265, "12": 395, "ticket": 430},
+        "child": {"3": 125, "6": 190, "12": 280, "ticket": 305},
+    },
+}
+
+# Clés d'options
 CONF_LOCATIONS: Final = "locations"
+CONF_REGION: Final = "region"
+CONF_CATEGORY: Final = "category"
+CONF_PRICE_NORMAL: Final = "price_normal"
+CONF_PRICE_HAPPY: Final = "price_happy"
+CONF_HAPPY_UNTIL: Final = "happy_hour_until"
+CONF_WORKDAY: Final = "workday_entity"
+CONF_DURATION: Final = "card_duration"
+CONF_START: Final = "card_start"
+CONF_CARD_PRICE: Final = "card_price"
+CONF_CARD_END: Final = "card_end"
 CONF_PERSON: Final = "person"
-CONF_ZONES: Final = "zones"
-CONF_NOTIFY: Final = "notify_service"
-CONF_REDUCED_UNTIL: Final = "reduced_until_hour"
+CONF_RADIUS: Final = "radius"
 CONF_ONE_PER_DAY: Final = "one_visit_per_day"
+CONF_NOTIFY: Final = "notify_service"
+CONF_NOTIFY_TIME: Final = "notify_time"
 CONF_EXPIRY_MESSAGE: Final = "expiry_message"
+CONF_GYM_COORDS: Final = "gym_coords"
+CONF_RESET: Final = "reset_counters"
 
-DEFAULT_REDUCED_UNTIL: Final = 14
-DEFAULT_ONE_PER_DAY: Final = True
-DEFAULT_EXPIRY_MESSAGE: Final = "Mist ! Dein Kletterabo ist abgelaufen !"
+DEFAULTS: Final = {
+    CONF_LOCATIONS: [],
+    CONF_REGION: REGION_WIEN,
+    CONF_CATEGORY: "adult",
+    CONF_HAPPY_UNTIL: "15:00:00",
+    CONF_DURATION: "none",
+    CONF_RADIUS: 100,
+    CONF_ONE_PER_DAY: True,
+    CONF_NOTIFY_TIME: "09:00:00",
+    CONF_EXPIRY_MESSAGE: "Mist ! Dein Kletterabo ist abgelaufen !",
+    CONF_GYM_COORDS: {},
+}
 
-# Tarifs par défaut (modifiables via les entités number)
-DEFAULT_PRICE_REDUCED: Final = 11.90
-DEFAULT_PRICE_NORMAL: Final = 13.90
-
-# Stockage persistant de la carte
 STORAGE_VERSION: Final = 1
 STORAGE_KEY: Final = f"{DOMAIN}.kletterkarte"
 
-# Évènements émis sur le bus
 EVENT_VISIT: Final = f"{DOMAIN}_visit"
 EVENT_EXPIRED: Final = f"{DOMAIN}_card_expired"

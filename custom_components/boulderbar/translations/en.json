@@ -3,14 +3,9 @@
     "step": {
       "user": {
         "title": "BoulderBar",
+        "description": "Pick the gyms whose capacity is fetched. Prices, subscription and presence are set afterwards via “Configure”.",
         "data": {
-          "locations": "Tracked gyms (capacity)",
-          "person": "Tracked person",
-          "zones": "Gym zones (enter = visit)",
-          "notify_service": "Notify service (e.g. notify.mobile_app_pixel_10a)",
-          "expiry_message": "Expiry message",
-          "reduced_until_hour": "Reduced price on weekdays until (hour)",
-          "one_visit_per_day": "Max one zone visit per day"
+          "locations": "Gyms"
         }
       }
     },
@@ -20,17 +15,110 @@
   },
   "options": {
     "step": {
+      "salles": {
+        "title": "Tracked gyms",
+        "description": "One capacity sensor per selected gym.",
+        "data": {
+          "locations": "Gyms"
+        }
+      },
+      "tarifs": {
+        "title": "Entry price",
+        "description": "Official price for this profile ({as_of}): {normal} regular, {happy} happy hour. Leave the price fields empty to follow the official list.",
+        "data": {
+          "region": "Region",
+          "category": "Category",
+          "price_normal": "Regular price (empty = official)",
+          "price_happy": "Happy hour price (empty = official)",
+          "happy_hour_until": "Happy hour ends at",
+          "workday_entity": "Workday sensor (optional, excludes holidays)"
+        }
+      },
+      "abonnement": {
+        "title": "Subscription",
+        "description": "Official prices ({as_of}): {prices}. Empty price = official price. End date is computed from the start unless you set it.",
+        "data": {
+          "card_duration": "Duration",
+          "card_start": "Start",
+          "card_price": "Price paid (empty = official)",
+          "card_end": "End (optional)",
+          "reset_counters": "New card: reset visits and accumulated value"
+        }
+      },
+      "presence": {
+        "title": "Presence detection",
+        "description": "A visit is counted when the person enters a gym's radius (built-in GPS coordinates).",
+        "data": {
+          "person": "Person",
+          "radius": "Default radius",
+          "one_visit_per_day": "Max one GPS visit per day"
+        }
+      },
+      "coordonnees": {
+        "title": "Gym coordinates",
+        "data": {
+          "gym": "Gym"
+        }
+      },
+      "coordonnees_salle": {
+        "title": "{gym}",
+        "description": "Move the pin and adjust the radius.",
+        "data": {
+          "location": "Location",
+          "restore_default": "Restore default coordinates"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "data": {
+          "notify_service": "Service (e.g. notify.mobile_app_pixel_10a)",
+          "notify_time": "Send time on end date",
+          "expiry_message": "Message"
+        }
+      },
       "init": {
         "title": "BoulderBar",
-        "data": {
-          "locations": "Tracked gyms (capacity)",
-          "person": "Tracked person",
-          "zones": "Gym zones (enter = visit)",
-          "notify_service": "Notify service (e.g. notify.mobile_app_pixel_10a)",
-          "expiry_message": "Expiry message",
-          "reduced_until_hour": "Reduced price on weekdays until (hour)",
-          "one_visit_per_day": "Max one zone visit per day"
+        "menu_options": {
+          "salles": "Tracked gyms",
+          "tarifs": "Entry price & happy hour",
+          "abonnement": "Subscription",
+          "presence": "Presence detection",
+          "coordonnees": "Gym coordinates",
+          "notifications": "Notifications",
+          "save": "💾 Save"
         }
+      }
+    },
+    "error": {
+      "price_required": "Price required for a custom duration",
+      "end_required": "End date required for a custom duration",
+      "start_required": "Start date required"
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "wien": "Vienna & St. Pölten",
+        "west": "Salzburg & Linz"
+      }
+    },
+    "category": {
+      "options": {
+        "adult": "Adult",
+        "student": "Student",
+        "youth": "Youth (14–17)",
+        "child": "Child (0–13)"
+      }
+    },
+    "duration": {
+      "options": {
+        "none": "No subscription",
+        "1": "1 month",
+        "3": "3 months",
+        "6": "6 months",
+        "12": "12 months",
+        "ticket": "Boulderticket (12 months, Austria-wide)",
+        "custom": "Custom"
       }
     }
   }

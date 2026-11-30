@@ -3,8 +3,9 @@
 Custom integration for the Austrian [BoulderBar](https://boulderbar.net) climbing gyms:
 
 - **Live capacity** of the gyms you pick (one sensor per gym, polled every 5 min).
-- **Kletterkarte tracker**: current entry price, visits, accumulated value, return on your subscription, remaining amount to break even, expiry date with phone notification.
-- **Automatic visit counting** when a person enters one of your gym zones.
+- **Kletterkarte tracker**: current entry price (regular / happy hour), subscription price (1/3/6/12 months, Boulderticket or custom), start/end dates, visits, accumulated value, return on the card, remaining amount to break even, cost per visit, phone notification on expiry.
+- **Built-in gym coordinates**: visits are counted automatically from the tracked person's GPS position — no HA zones needed.
+- Official price list (boulderbar.net, 11/2026) built in, every price overridable.
 
 ## Installation
 
@@ -15,46 +16,45 @@ Manual: copy `custom_components/boulderbar` into your `config/custom_components/
 
 > Upgrading from 1.x: remove the `boulderbar:` block from `configuration.yaml` and delete the old `sensor.boulderbar_*` entities before adding the integration, so the new ones keep the same entity IDs.
 
-## Options
+## Configuration UI
 
-| Option | Description |
+*Settings → Devices & services → BoulderBar → Configure* opens a menu; each screen returns to the menu, **Save** applies everything.
+
+| Screen | Settings |
 | -- | -- |
 | Tracked gyms | Gyms exposed as capacity sensors |
-| Tracked person | `person.*` entity whose zone changes count as visits |
-| Gym zones | `zone.*` entities — entering one adds a visit at the current price |
-| Notify service | e.g. `notify.mobile_app_pixel_10a`, called when the subscription expires |
-| Expiry message | Notification text |
-| Reduced price until | Hour (Mon–Fri) before which the reduced price applies (default 14) |
-| Max one zone visit per day | Ignores GPS flapping / re-entries the same day (manual button always counts) |
+| Entry price & happy hour | Region (Wien & St. Pölten / Salzburg & Linz), category (adult, student, youth, child), optional price overrides, happy-hour end time (default 15:00), optional workday sensor to exclude public holidays |
+| Subscription | Duration (none, 1/3/6/12 months, Boulderticket, custom), start date, optional price override, optional end date, *new card* reset |
+| Presence detection | `person.*` entity, default radius, max one GPS visit per day |
+| Gym coordinates | Map picker (position + radius) per gym, restore default |
+| Notifications | Notify service (e.g. `notify.mobile_app_pixel_10a`), send time on the end date, message |
+
+Built-in coordinates are approximate — check them on the map once.
 
 ## Entities
 
-Device **BoulderBar**
-
-| Entity | |
-| -- | -- |
-| `sensor.boulderbar_<gym>` | Capacity in % |
+Device **BoulderBar**: `sensor.boulderbar_<gym>` — capacity in %.
 
 Device **Kletterkarte**
 
-| Entity | Replaces (old YAML setup) |
+| Entity | |
 | -- | -- |
-| `sensor.kletterkarte_prix_actuel` | `sensor.kletter_preis_gerade` |
-| `sensor.kletterkarte_rendement` | `sensor.kletter_karte_rendement` |
-| `sensor.kletterkarte_reste_a_amortir` | `sensor.kletter_karte_equivalent` |
-| `sensor.kletterkarte_seances` | `counter.kletter_schon_mal` |
-| `number.kletterkarte_valeur_cumulee` | `input_number.karte_sensor` |
-| `number.kletterkarte_prix_abonnement` | `input_number.karte_preis` |
-| `number.kletterkarte_tarif_reduit` / `_tarif_normal` | hard-coded 11.90 / 13.90 |
-| `datetime.kletterkarte_fin_d_abonnement` | `input_datetime.kletterkarte` |
-| `button.kletterkarte_ajouter_une_seance` | `input_button.kletterzeit` |
-| `button.kletterkarte_nouvelle_carte` | — resets visits and accumulated value |
+| `sensor.kletterkarte_prix_actuel` | Current entry price (attributes: happy hour, both prices, profile) |
+| `sensor.kletterkarte_prix_abonnement` | Subscription price |
+| `sensor.kletterkarte_debut_d_abonnement` / `_fin_d_abonnement` | Dates |
+| `sensor.kletterkarte_seances` | Visits on this card |
+| `number.kletterkarte_valeur_cumulee` | Sum of entry prices saved (editable) |
+| `sensor.kletterkarte_rendement` | Accumulated value / subscription price, % |
+| `sensor.kletterkarte_reste_a_amortir` | Subscription price − accumulated value |
+| `sensor.kletterkarte_cout_par_seance` | Subscription price / visits |
+| `binary_sensor.kletterkarte_a_la_salle` | Person is inside a gym radius (attribute `salle`) |
+| `button.kletterkarte_ajouter_une_seance` | Manual visit at the current price |
 
-All card values are stored by the integration and survive restarts.
+Counters are stored by the integration and survive restarts.
 
 ## Events
 
-- `boulderbar_visit` — `source` (`zone`/`manual`), `zone`, `price`, `visits`
+- `boulderbar_visit` — `source` (`gps`/`manual`), `gym`, `price`, `visits`
 - `boulderbar_card_expired` — `visits`, `rendement`
 
 ## Example dashboard
@@ -71,10 +71,10 @@ cards:
       - sensor.kletterkarte_prix_actuel
       - sensor.kletterkarte_seances
       - number.kletterkarte_valeur_cumulee
-      - number.kletterkarte_prix_abonnement
+      - sensor.kletterkarte_prix_abonnement
       - sensor.kletterkarte_rendement
       - sensor.kletterkarte_reste_a_amortir
-      - datetime.kletterkarte_fin_d_abonnement
+      - sensor.kletterkarte_fin_d_abonnement
       - button.kletterkarte_ajouter_une_seance
 ```
 

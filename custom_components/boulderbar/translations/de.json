@@ -3,14 +3,9 @@
     "step": {
       "user": {
         "title": "BoulderBar",
+        "description": "Hallen wählen, deren Auslastung abgerufen wird. Preise, Abo und Anwesenheit danach unter „Konfigurieren“.",
         "data": {
-          "locations": "Hallen (Auslastung)",
-          "person": "Person",
-          "zones": "Hallen-Zonen (Betreten = Besuch)",
-          "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_pixel_10a)",
-          "expiry_message": "Nachricht bei Ablauf",
-          "reduced_until_hour": "Ermäßigt Mo–Fr bis (Uhr)",
-          "one_visit_per_day": "Max. ein Zonen-Besuch pro Tag"
+          "locations": "Hallen"
         }
       }
     },
@@ -20,17 +15,110 @@
   },
   "options": {
     "step": {
+      "salles": {
+        "title": "Hallen",
+        "description": "Ein Auslastungssensor pro Halle.",
+        "data": {
+          "locations": "Hallen"
+        }
+      },
+      "tarifs": {
+        "title": "Eintrittspreis",
+        "description": "Offizieller Preis für dieses Profil ({as_of}): {normal} normal, {happy} Happy Hour. Preisfelder leer lassen = offizielle Preise.",
+        "data": {
+          "region": "Region",
+          "category": "Kategorie",
+          "price_normal": "Normalpreis (leer = offiziell)",
+          "price_happy": "Happy-Hour-Preis (leer = offiziell)",
+          "happy_hour_until": "Happy Hour bis",
+          "workday_entity": "Arbeitstag-Sensor (optional, ohne Feiertage)"
+        }
+      },
+      "abonnement": {
+        "title": "Abo",
+        "description": "Offizielle Preise ({as_of}): {prices}. Preis leer = offiziell. Ende wird aus dem Start berechnet, außer du gibst es an.",
+        "data": {
+          "card_duration": "Laufzeit",
+          "card_start": "Beginn",
+          "card_price": "Bezahlter Preis (leer = offiziell)",
+          "card_end": "Ende (optional)",
+          "reset_counters": "Neue Karte: Besuche und Wert zurücksetzen"
+        }
+      },
+      "presence": {
+        "title": "Anwesenheit",
+        "description": "Ein Besuch wird gezählt, wenn die Person den Radius einer Halle betritt.",
+        "data": {
+          "person": "Person",
+          "radius": "Standardradius",
+          "one_visit_per_day": "Max. ein GPS-Besuch pro Tag"
+        }
+      },
+      "coordonnees": {
+        "title": "Hallen-Koordinaten",
+        "data": {
+          "gym": "Halle"
+        }
+      },
+      "coordonnees_salle": {
+        "title": "{gym}",
+        "description": "Punkt verschieben und Radius anpassen.",
+        "data": {
+          "location": "Position",
+          "restore_default": "Standard wiederherstellen"
+        }
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "data": {
+          "notify_service": "Dienst (z. B. notify.mobile_app_pixel_10a)",
+          "notify_time": "Uhrzeit am Ablauftag",
+          "expiry_message": "Nachricht"
+        }
+      },
       "init": {
         "title": "BoulderBar",
-        "data": {
-          "locations": "Hallen (Auslastung)",
-          "person": "Person",
-          "zones": "Hallen-Zonen (Betreten = Besuch)",
-          "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_pixel_10a)",
-          "expiry_message": "Nachricht bei Ablauf",
-          "reduced_until_hour": "Ermäßigt Mo–Fr bis (Uhr)",
-          "one_visit_per_day": "Max. ein Zonen-Besuch pro Tag"
+        "menu_options": {
+          "salles": "Hallen",
+          "tarifs": "Eintritt & Happy Hour",
+          "abonnement": "Abo",
+          "presence": "Anwesenheit",
+          "coordonnees": "Hallen-Koordinaten",
+          "notifications": "Benachrichtigungen",
+          "save": "💾 Speichern"
         }
+      }
+    },
+    "error": {
+      "price_required": "Preis bei eigener Laufzeit erforderlich",
+      "end_required": "Enddatum bei eigener Laufzeit erforderlich",
+      "start_required": "Startdatum erforderlich"
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "wien": "Wien & St. Pölten",
+        "west": "Salzburg & Linz"
+      }
+    },
+    "category": {
+      "options": {
+        "adult": "Erwachsene",
+        "student": "Studierende",
+        "youth": "Jugendliche (14–17)",
+        "child": "Kinder (0–13)"
+      }
+    },
+    "duration": {
+      "options": {
+        "none": "Kein Abo",
+        "1": "1 Monat",
+        "3": "3 Monate",
+        "6": "6 Monate",
+        "12": "12 Monate (Jahreskarte)",
+        "ticket": "Boulderticket (österreichweit)",
+        "custom": "Benutzerdefiniert"
       }
     }
   }

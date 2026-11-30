@@ -1,38 +1,24 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from freezegun.api import FrozenDateTimeFactory
-import pytest
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
 
-from custom_components.boulderbar.const import API_URL, DOMAIN
+from custom_components.boulderbar.card import add_months
+from custom_components.boulderbar.const import API_URL, DOMAIN, GYMS
 
+TZ = "Europe/Vienna"
 API_PAYLOAD = {"status": 1, "data": [
     {"id": "262", "capacity": 42, "title": "Hannovergasse", "url": "u"},
     {"id": "263", "capacity": 7, "title": "Hauptbahnhof", "url": "u"},
 ]}
-
-OPTIONS = {
-    "locations": ["262", "263"],
-    "person": "person.jean_baptiste",
-    "zones": ["zone.boulderbar_hanovergasse"],
-    "notify_service": "notify.mobile_app_pixel_10a",
-    "reduced_until_hour": 14,
-    "one_visit_per_day": True,
-}
+HANNO = GYMS["262"]
 
 
-async def _setup(hass, aioclient_mock):
-    aioclient_mock.get(API_URL, json=API_PAYLOAD)
-    hass.states.async_set("zone.boulderbar_hanovergasse", "0", {"friendly_name": "Boulderbar Hanovergasse", "latitude": 0, "longitude": 0, "radius": 50})
-    hass.states.async_set("person.jean_baptiste", "not_home")
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], OPTIONS)
-    assert result["type"] == "create_entry"
-    await hass.async_block_till_done()
-    return result["result"]
+def at(*args):
+    return datetime(*args, tzinfo=dt_util.get_time_zone(TZ))
 
 
 def val(hass, eid):
@@ -41,67 +27,109 @@ def val(hass, eid):
     return st.state
 
 
+async def _setup(hass, aioclient_mock):
+    aioclient_mock.get(API_URL, json=API_PAYLOAD)
+    hass.states.async_set("person.jb", "not_home", {"latitude": 48.0, "longitude": 16.0, "gps_accuracy": 10})
+    r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"locations": ["262", "263"]})
+    assert r["type"] == "create_entry"
+    await hass.async_block_till_done()
+    return r["result"]
+
+
+async def _options(hass, entry, steps):
+    """steps: liste (menu_item, user_input) puis enregistrement."""
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    assert r["type"] == "menu"
+    for item, data in steps:
+        r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": item})
+        if isinstance(data, list):  # sous-étapes successives
+            for d in data:
+                r = await hass.config_entries.options.async_configure(r["flow_id"], d)
+        else:
+            r = await hass.config_entries.options.async_configure(r["flow_id"], data)
+        assert r["type"] == "menu", r
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "save"})
+    assert r["type"] == "create_entry"
+    await hass.async_block_till_done()
+
+
+def test_add_months():
+    assert add_months(date(2026, 1, 31), 1) == date(2026, 2, 28)
+    assert add_months(date(2026, 11, 30), 3) == date(2027, 2, 28)
+    assert add_months(date(2026, 12, 1), 12) == date(2027, 12, 1)
+
+
 async def test_full(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTimeFactory):
-    await hass.config.async_set_time_zone("Europe/Vienna")
-    # lundi 10h -> tarif réduit
-    freezer.move_to(datetime(2026, 11, 30, 10, 0, tzinfo=dt_util.get_time_zone("Europe/Vienna")))
+    await hass.config.async_set_time_zone(TZ)
+    freezer.move_to(at(2026, 11, 30, 10, 0))  # lundi 10h
     calls = async_mock_service(hass, "notify", "mobile_app_pixel_10a")
     entry = await _setup(hass, aioclient_mock)
 
-    print(sorted(s.entity_id for s in hass.states.async_all() if "boulder" in s.entity_id or "kletter" in s.entity_id))
     assert val(hass, "sensor.boulderbar_hannovergasse") == "42"
-    assert val(hass, "sensor.kletterkarte_prix_actuel") == "11.9"
+    # tarif officiel adulte Wien, happy hour
+    assert val(hass, "sensor.kletterkarte_prix_actuel") == "12.3"
+    assert val(hass, "sensor.kletterkarte_prix_abonnement") == "0.0"
 
-    await hass.services.async_call("number", "set_value", {"entity_id": "number.kletterkarte_prix_abonnement", "value": 119}, blocking=True)
+    await _options(hass, entry, [
+        ("tarifs", {"region": "wien", "category": "adult", "price_happy": 12.0, "happy_hour_until": "11:00:00"}),
+        ("abonnement", {"card_duration": "3", "card_start": "2026-11-30"}),
+        ("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True}),
+        ("notifications", {"notify_service": "notify.mobile_app_pixel_10a", "notify_time": "09:00:00",
+                           "expiry_message": "Mist ! Dein Kletterabo ist abgelaufen !"}),
+    ])
+    assert val(hass, "sensor.kletterkarte_prix_actuel") == "12.0"
+    assert val(hass, "sensor.kletterkarte_prix_abonnement") == "260.0"
+    assert val(hass, "sensor.kletterkarte_fin_d_abonnement") == "2027-02-28"
 
-    # entrée en zone
-    hass.states.async_set("person.jean_baptiste", "Boulderbar Hanovergasse")
+    # arrivée GPS à Hannovergasse
+    hass.states.async_set("person.jb", "not_home", {"latitude": HANNO.latitude + 0.0003, "longitude": HANNO.longitude, "gps_accuracy": 15})
+    await hass.async_block_till_done()
+    assert val(hass, "binary_sensor.kletterkarte_a_la_salle") == "on"
+    assert val(hass, "sensor.kletterkarte_seances") == "1"
+    assert val(hass, "number.kletterkarte_valeur_cumulee") == "12.0"
+
+    # sortie puis retour même jour -> ignoré
+    hass.states.async_set("person.jb", "home", {"latitude": 48.0, "longitude": 16.0})
+    hass.states.async_set("person.jb", "not_home", {"latitude": HANNO.latitude, "longitude": HANNO.longitude})
     await hass.async_block_till_done()
     assert val(hass, "sensor.kletterkarte_seances") == "1"
-    assert val(hass, "number.kletterkarte_valeur_cumulee") == "11.9"
-    assert val(hass, "sensor.kletterkarte_rendement") == "10.0"
-    assert val(hass, "sensor.kletterkarte_reste_a_amortir") == "107.1"
 
-    # ressortie/rentrée même jour -> ignoré
-    hass.states.async_set("person.jean_baptiste", "not_home")
-    hass.states.async_set("person.jean_baptiste", "Boulderbar Hanovergasse")
-    await hass.async_block_till_done()
-    assert val(hass, "sensor.kletterkarte_seances") == "1"
-
-    # soir : tarif normal, bouton manuel
-    freezer.move_to(datetime(2026, 11, 30, 18, 0, tzinfo=dt_util.get_time_zone("Europe/Vienna")))
+    # 11h01 : fin de la happy hour choisie
+    freezer.move_to(at(2026, 11, 30, 11, 1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert val(hass, "sensor.kletterkarte_prix_actuel") == "13.9"
+    assert val(hass, "sensor.kletterkarte_prix_actuel") == "14.5"
     await hass.services.async_call("button", "press", {"entity_id": "button.kletterkarte_ajouter_une_seance"}, blocking=True)
-    assert val(hass, "number.kletterkarte_valeur_cumulee") == "25.8"
-    assert val(hass, "sensor.kletterkarte_seances") == "2"
+    assert val(hass, "number.kletterkarte_valeur_cumulee") == "26.5"
+    assert val(hass, "sensor.kletterkarte_rendement") == "10.2"
+    assert val(hass, "sensor.kletterkarte_reste_a_amortir") == "233.5"
+    assert val(hass, "sensor.kletterkarte_cout_par_seance") == "130.0"
 
-    # expiration -> notification
-    exp = dt_util.utcnow() + timedelta(minutes=5)
-    await hass.services.async_call("datetime", "set_value", {"entity_id": "datetime.kletterkarte_fin_d_abonnement", "datetime": exp.isoformat()}, blocking=True)
-    freezer.tick(timedelta(minutes=6))
+    # coordonnées modifiées via l'UI
+    await _options(hass, entry, [("coordonnees", [{"gym": "263"}, {"location": {"latitude": 48.1, "longitude": 16.1, "radius": 200}}])])
+    assert entry.options["gym_coords"]["263"] == {"latitude": 48.1, "longitude": 16.1, "radius": 200}
+    assert val(hass, "number.kletterkarte_valeur_cumulee") == "26.5"  # persistance après reload
+
+    # expiration -> notification à 9h le jour de fin
+    freezer.move_to(at(2027, 2, 28, 9, 0, 1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert len(calls) == 1 and "abgelaufen" in calls[0].data["message"]
 
-    # persistance après rechargement
-    await hass.config_entries.async_reload(entry.entry_id)
-    await hass.async_block_till_done()
-    assert val(hass, "number.kletterkarte_valeur_cumulee") == "25.8"
-    assert val(hass, "number.kletterkarte_prix_abonnement") == "119.0"
-
-    # nouvelle carte
-    await hass.services.async_call("button", "press", {"entity_id": "button.kletterkarte_nouvelle_carte"}, blocking=True)
+    # nouvelle carte 12 mois, prix perso, reset
+    await _options(hass, entry, [("abonnement", {"card_duration": "12", "card_start": "2027-03-01", "card_price": 600, "reset_counters": True})])
     assert val(hass, "sensor.kletterkarte_seances") == "0"
     assert val(hass, "number.kletterkarte_valeur_cumulee") == "0.0"
+    assert val(hass, "sensor.kletterkarte_prix_abonnement") == "600.0"
+    assert val(hass, "sensor.kletterkarte_fin_d_abonnement") == "2028-03-01"
 
 
-async def test_options_flow(hass, aioclient_mock):
+async def test_abonnement_validation(hass, aioclient_mock):
     entry = await _setup(hass, aioclient_mock)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] == "form"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {**OPTIONS, "locations": ["262"]})
-    assert result["type"] == "create_entry"
-    await hass.async_block_till_done()
-    assert hass.states.get("sensor.boulderbar_hauptbahnhof") is None or hass.states.get("sensor.boulderbar_hauptbahnhof").state == "unavailable"
+    r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "abonnement"})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"card_duration": "custom"})
+    assert r["type"] == "form" and r["errors"] == {"card_price": "price_required"}
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"card_duration": "6"})
+    assert r["errors"] == {"card_start": "start_required"}

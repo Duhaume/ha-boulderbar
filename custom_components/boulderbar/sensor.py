@@ -5,11 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from homeassistant.components.sensor import (
-    SensorDeviceClass,
-    SensorEntity,
-    SensorStateClass,
-)
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -17,7 +13,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import BoulderBarConfigEntry
 from .card import KletterKarte
-from .const import LOCATIONS
+from .const import CONF_CATEGORY, CONF_DURATION, CONF_REGION, GYMS
 from .coordinator import BoulderBarCoordinator
 from .entity import KarteEntity, gyms_device
 
@@ -33,6 +29,7 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         CapacitySensor(entry, data.coordinator, loc_id)
         for loc_id in data.coordinator.location_ids
+        if loc_id in GYMS
     ]
     entities += [KarteSensor(entry, data.card, desc) for desc in KARTE_SENSORS]
     async_add_entities(entities)
@@ -49,7 +46,7 @@ class CapacitySensor(CoordinatorEntity[BoulderBarCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._loc_id = loc_id
         self._attr_unique_id = f"{entry.entry_id}_capacity_{loc_id}"
-        self._attr_name = LOCATIONS.get(loc_id, loc_id)
+        self._attr_name = GYMS[loc_id].name
         self._attr_device_info = gyms_device(entry)
 
     @property
@@ -92,6 +89,37 @@ KARTE_SENSORS: tuple[KarteSensorDesc, ...] = (
         unit=EURO,
         device_class=SensorDeviceClass.MONETARY,
         icon="mdi:cash-clock",
+        attrs=lambda c: {
+            "happy_hour": c.is_happy_hour(),
+            "happy_hour_jusqu_a": c.happy_until.strftime("%H:%M"),
+            "tarif_normal": c.price_normal,
+            "tarif_happy_hour": c.price_happy,
+            "region": c.opt[CONF_REGION],
+            "categorie": c.opt[CONF_CATEGORY],
+        },
+    ),
+    KarteSensorDesc(
+        key="card_price",
+        name="Prix abonnement",
+        value=lambda c: c.card_price,
+        unit=EURO,
+        device_class=SensorDeviceClass.MONETARY,
+        icon="mdi:card-account-details",
+        attrs=lambda c: {"duree": c.opt[CONF_DURATION]},
+    ),
+    KarteSensorDesc(
+        key="card_start",
+        name="Début d'abonnement",
+        value=lambda c: c.card_start,
+        device_class=SensorDeviceClass.DATE,
+        icon="mdi:calendar-start",
+    ),
+    KarteSensorDesc(
+        key="card_end",
+        name="Fin d'abonnement",
+        value=lambda c: c.card_end,
+        device_class=SensorDeviceClass.DATE,
+        icon="mdi:calendar-alert",
     ),
     KarteSensorDesc(
         key="rendement",
@@ -110,14 +138,20 @@ KARTE_SENSORS: tuple[KarteSensorDesc, ...] = (
         icon="mdi:scale-balance",
     ),
     KarteSensorDesc(
+        key="cost_per_visit",
+        name="Coût par séance",
+        value=lambda c: c.cost_per_visit,
+        unit=EURO,
+        device_class=SensorDeviceClass.MONETARY,
+        icon="mdi:division",
+    ),
+    KarteSensorDesc(
         key="visits",
         name="Séances",
         value=lambda c: c.visits,
         state_class=SensorStateClass.TOTAL,
-        icon="mdi:carabiner",
-        attrs=lambda c: {
-            "derniere_seance": c.last_visit.isoformat() if c.last_visit else None
-        },
+        icon="mdi:counter",
+        attrs=lambda c: {"derniere_seance": c.last_visit.isoformat() if c.last_visit else None},
     ),
 )
 
