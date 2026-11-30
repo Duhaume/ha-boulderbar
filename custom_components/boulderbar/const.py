@@ -38,8 +38,8 @@ DURATIONS: Final = ("none", "1", "3", "6", "12", "ticket", "custom")
 # Nombre de mois par durée d'abonnement
 DURATION_MONTHS: Final = {"1": 1, "3": 3, "6": 6, "12": 12, "ticket": 12}
 
-# Grille officielle boulderbar.net/preise (relevée en novembre 2026)
-PRICES_AS_OF: Final = "11/2026"
+# Grille officielle boulderbar.net/preise (en vigueur depuis le 1.8.2026)
+PRICES_AS_OF: Final = "08/2026"
 SINGLE_PRICES: Final[dict[str, dict[str, tuple[float, float]]]] = {
     # catégorie: (normal, happy hour)
     REGION_WIEN: {

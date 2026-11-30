@@ -5,7 +5,7 @@ Custom integration for the Austrian [BoulderBar](https://boulderbar.net) climbin
 - **Live capacity** of the gyms you pick (one sensor per gym, polled every 5 min).
 - **Kletterkarte tracker**: current entry price (regular / happy hour), subscription price (1/3/6/12 months, Boulderticket or custom), start/end dates, visits, accumulated value, return on the card, remaining amount to break even, cost per visit, phone notification on expiry.
 - **Built-in gym coordinates**: visits are counted automatically from the tracked person's GPS position — no HA zones needed.
-- Official price list (boulderbar.net, 11/2026) built in, every price overridable.
+- Official price list (boulderbar.net, valid since 1 Aug 2026) built in, every price overridable.
 
 ## Installation
 
