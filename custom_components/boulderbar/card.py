@@ -239,6 +239,11 @@ class KletterKarte:
         self._changed()
 
     @callback
+    def set_visits(self, value: float) -> None:
+        self.visits = max(0, int(value))
+        self._changed()
+
+    @callback
     def set_accumulated(self, value: float) -> None:
         self.accumulated = round(float(value), 2)
         self._changed()

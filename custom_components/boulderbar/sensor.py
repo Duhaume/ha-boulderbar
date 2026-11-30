@@ -145,14 +145,6 @@ KARTE_SENSORS: tuple[KarteSensorDesc, ...] = (
         device_class=SensorDeviceClass.MONETARY,
         icon="mdi:division",
     ),
-    KarteSensorDesc(
-        key="visits",
-        name="Séances",
-        value=lambda c: c.visits,
-        state_class=SensorStateClass.TOTAL,
-        icon="mdi:counter",
-        attrs=lambda c: {"derniere_seance": c.last_visit.isoformat() if c.last_visit else None},
-    ),
 )
 
 

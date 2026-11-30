@@ -86,14 +86,14 @@ async def test_full(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTime
     hass.states.async_set("person.jb", "not_home", {"latitude": HANNO.latitude + 0.0003, "longitude": HANNO.longitude, "gps_accuracy": 15})
     await hass.async_block_till_done()
     assert val(hass, "binary_sensor.kletterkarte_a_la_salle") == "on"
-    assert val(hass, "sensor.kletterkarte_seances") == "1"
+    assert val(hass, "number.kletterkarte_seances") == "1"
     assert val(hass, "number.kletterkarte_valeur_cumulee") == "12.0"
 
     # sortie puis retour même jour -> ignoré
     hass.states.async_set("person.jb", "home", {"latitude": 48.0, "longitude": 16.0})
     hass.states.async_set("person.jb", "not_home", {"latitude": HANNO.latitude, "longitude": HANNO.longitude})
     await hass.async_block_till_done()
-    assert val(hass, "sensor.kletterkarte_seances") == "1"
+    assert val(hass, "number.kletterkarte_seances") == "1"
 
     # 11h01 : fin de la happy hour choisie
     freezer.move_to(at(2026, 11, 30, 11, 1))
@@ -105,6 +105,12 @@ async def test_full(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTime
     assert val(hass, "sensor.kletterkarte_rendement") == "10.2"
     assert val(hass, "sensor.kletterkarte_reste_a_amortir") == "233.5"
     assert val(hass, "sensor.kletterkarte_cout_par_seance") == "130.0"
+
+    # correction manuelle du nombre de séances (reprise de l'ancien compteur)
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.kletterkarte_seances", "value": 14}, blocking=True)
+    assert val(hass, "number.kletterkarte_seances") == "14"
+    assert val(hass, "sensor.kletterkarte_cout_par_seance") == "18.57"
+    await hass.services.async_call("number", "set_value", {"entity_id": "number.kletterkarte_seances", "value": 2}, blocking=True)
 
     # coordonnées modifiées via l'UI
     await _options(hass, entry, [("coordonnees", [{"gym": "263"}, {"location": {"latitude": 48.1, "longitude": 16.1, "radius": 200}}])])
@@ -119,7 +125,7 @@ async def test_full(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTime
 
     # nouvelle carte 12 mois, prix perso, reset
     await _options(hass, entry, [("abonnement", {"card_duration": "12", "card_start": "2027-03-01", "card_price": 600, "reset_counters": True})])
-    assert val(hass, "sensor.kletterkarte_seances") == "0"
+    assert val(hass, "number.kletterkarte_seances") == "0"
     assert val(hass, "number.kletterkarte_valeur_cumulee") == "0.0"
     assert val(hass, "sensor.kletterkarte_prix_abonnement") == "600.0"
     assert val(hass, "sensor.kletterkarte_fin_d_abonnement") == "2028-03-01"

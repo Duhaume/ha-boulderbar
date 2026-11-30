@@ -50,7 +50,7 @@ Device **Kletterkarte**
 | `sensor.kletterkarte_prix_actuel` | Current entry price (attributes: happy hour, both prices, profile) |
 | `sensor.kletterkarte_prix_abonnement` | Subscription price |
 | `sensor.kletterkarte_debut_d_abonnement` / `_fin_d_abonnement` | Dates |
-| `sensor.kletterkarte_seances` | Visits on this card |
+| `number.kletterkarte_seances` | Visits on this card (editable, e.g. to carry over an old counter) |
 | `number.kletterkarte_valeur_cumulee` | Sum of entry prices saved (editable) |
 | `sensor.kletterkarte_rendement` | Accumulated value / subscription price, % |
 | `sensor.kletterkarte_reste_a_amortir` | Subscription price − accumulated value |
@@ -77,7 +77,7 @@ cards:
     title: Kletterkarte
     entities:
       - sensor.kletterkarte_prix_actuel
-      - sensor.kletterkarte_seances
+      - number.kletterkarte_seances
       - number.kletterkarte_valeur_cumulee
       - sensor.kletterkarte_prix_abonnement
       - sensor.kletterkarte_rendement
