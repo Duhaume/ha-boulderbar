@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BoulderBar",
+        "data": {
+          "locations": "Tracked gyms (capacity)",
+          "person": "Tracked person",
+          "zones": "Gym zones (enter = visit)",
+          "notify_service": "Notify service (e.g. notify.mobile_app_pixel_10a)",
+          "expiry_message": "Expiry message",
+          "reduced_until_hour": "Reduced price on weekdays until (hour)",
+          "one_visit_per_day": "Max one zone visit per day"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BoulderBar",
+        "data": {
+          "locations": "Tracked gyms (capacity)",
+          "person": "Tracked person",
+          "zones": "Gym zones (enter = visit)",
+          "notify_service": "Notify service (e.g. notify.mobile_app_pixel_10a)",
+          "expiry_message": "Expiry message",
+          "reduced_until_hour": "Reduced price on weekdays until (hour)",
+          "one_visit_per_day": "Max one zone visit per day"
+        }
+      }
+    }
+  }
+}

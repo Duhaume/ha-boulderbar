@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BoulderBar",
+        "data": {
+          "locations": "Hallen (Auslastung)",
+          "person": "Person",
+          "zones": "Hallen-Zonen (Betreten = Besuch)",
+          "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_pixel_10a)",
+          "expiry_message": "Nachricht bei Ablauf",
+          "reduced_until_hour": "Ermäßigt Mo–Fr bis (Uhr)",
+          "one_visit_per_day": "Max. ein Zonen-Besuch pro Tag"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BoulderBar",
+        "data": {
+          "locations": "Hallen (Auslastung)",
+          "person": "Person",
+          "zones": "Hallen-Zonen (Betreten = Besuch)",
+          "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_pixel_10a)",
+          "expiry_message": "Nachricht bei Ablauf",
+          "reduced_until_hour": "Ermäßigt Mo–Fr bis (Uhr)",
+          "one_visit_per_day": "Max. ein Zonen-Besuch pro Tag"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BoulderBar",
+        "data": {
+          "locations": "Salles suivies (affluence)",
+          "person": "Personne suivie",
+          "zones": "Zones des salles (entrée = séance)",
+          "notify_service": "Service de notification (ex. notify.mobile_app_pixel_10a)",
+          "expiry_message": "Message à l'expiration",
+          "reduced_until_hour": "Tarif réduit en semaine jusqu'à (heure)",
+          "one_visit_per_day": "Une seule séance par jour via les zones"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BoulderBar",
+        "data": {
+          "locations": "Salles suivies (affluence)",
+          "person": "Personne suivie",
+          "zones": "Zones des salles (entrée = séance)",
+          "notify_service": "Service de notification (ex. notify.mobile_app_pixel_10a)",
+          "expiry_message": "Message à l'expiration",
+          "reduced_until_hour": "Tarif réduit en semaine jusqu'à (heure)",
+          "one_visit_per_day": "Une seule séance par jour via les zones"
+        }
+      }
+    }
+  }
+}
