@@ -23,13 +23,15 @@ from .const import (
     CONF_LOCATIONS,
     CONF_NOTIFY,
     CONF_NOTIFY_TIME,
-    CONF_ONE_PER_DAY,
+    CONF_NOTIFY_VISIT,
     CONF_PERSON,
     CONF_PRICE_HAPPY,
     CONF_PRICE_NORMAL,
     CONF_RADIUS,
     CONF_REGION,
     CONF_RESET,
+    CONF_VISIT_MESSAGE,
+    VISIT_MESSAGES,
     CONF_START,
     CONF_WORKDAY,
     DEFAULTS,
@@ -255,7 +257,6 @@ class BoulderBarOptionsFlow(OptionsFlow):
                             mode=sel.NumberSelectorMode.BOX,
                         )
                     ),
-                    vol.Required(CONF_ONE_PER_DAY, default=o[CONF_ONE_PER_DAY]): sel.BooleanSelector(),
                     vol.Required(CONF_CREATE_ZONES, default=o[CONF_CREATE_ZONES]): sel.BooleanSelector(),
                 }
             ),
@@ -309,8 +310,9 @@ class BoulderBarOptionsFlow(OptionsFlow):
     async def async_step_notifications(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        lang = (self.hass.config.language or "en").split("-")[0]
         if user_input is not None:
-            self._update(user_input, (CONF_NOTIFY,))
+            self._update(user_input, (CONF_NOTIFY, CONF_VISIT_MESSAGE))
             return await self.async_step_init()
         o = self.opts
         return self.async_show_form(
@@ -320,6 +322,12 @@ class BoulderBarOptionsFlow(OptionsFlow):
                     _opt(CONF_NOTIFY, o): sel.TextSelector(),
                     vol.Required(CONF_NOTIFY_TIME, default=o[CONF_NOTIFY_TIME]): sel.TimeSelector(),
                     vol.Required(CONF_EXPIRY_MESSAGE, default=o[CONF_EXPIRY_MESSAGE]): sel.TextSelector(),
+                    vol.Required(CONF_NOTIFY_VISIT, default=o[CONF_NOTIFY_VISIT]): sel.BooleanSelector(),
+                    _opt(CONF_VISIT_MESSAGE, o): sel.TextSelector(),
                 }
             ),
+            description_placeholders={
+                "default_message": VISIT_MESSAGES.get(lang, VISIT_MESSAGES["en"]),
+                "variables": "{salle}, {prix}, {seances}, {rendement}, {reste}",
+            },
         )

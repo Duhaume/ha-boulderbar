@@ -74,7 +74,7 @@ async def test_full(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTime
     await _options(hass, entry, [
         ("tarifs", {"region": "wien", "category": "adult", "price_happy": 12.0, "happy_hour_until": "11:00:00"}),
         ("abonnement", {"card_duration": "3", "card_start": "2026-11-30"}),
-        ("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True}),
+        ("presence", {"person": "person.jb", "radius": 100}),
         ("notifications", {"notify_service": "notify.mobile_app_pixel_10a", "notify_time": "09:00:00",
                            "expiry_message": "Mist ! Dein Kletterabo ist abgelaufen !"}),
     ])
@@ -121,7 +121,8 @@ async def test_full(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTime
     freezer.move_to(at(2027, 2, 28, 9, 0, 1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    assert len(calls) == 1 and "abgelaufen" in calls[0].data["message"]
+    expired = [c for c in calls if "abgelaufen" in c.data["message"]]
+    assert len(expired) == 1
 
     # nouvelle carte 12 mois, prix perso, reset
     await _options(hass, entry, [("abonnement", {"card_duration": "12", "card_start": "2027-03-01", "card_price": 600, "reset_counters": True})])
@@ -152,7 +153,7 @@ async def test_zones(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTim
     assert hass.states.get("zone.boulderbar_hauptbahnhof") is not None
     assert hass.states.get("zone.boulderbar_seestadt") is None
 
-    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True, "create_zones": True})])
+    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "create_zones": True})])
 
     # l'app Companion met la personne dans la zone (sans coordonnées précises) -> séance
     hass.states.async_set("person.jb", "BoulderBar Hauptbahnhof", {"gps_accuracy": 800})
@@ -177,12 +178,46 @@ async def test_zones(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTim
     # salle retirée -> zone supprimée ; option désactivée -> plus aucune zone
     await _options(hass, entry, [("salles", {"locations": ["262"]})])
     assert hass.states.get("zone.boulderbar_hauptbahnhof") is None
-    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True, "create_zones": False})])
+    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "create_zones": False})])
     assert hass.states.get("zone.boulderbar_hannovergasse") is None
 
     # suppression de l'intégration -> zones retirées
-    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True, "create_zones": True})])
+    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "create_zones": True})])
     assert hass.states.get("zone.boulderbar_hannovergasse") is not None
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("zone.boulderbar_hannovergasse") is None
+
+
+async def test_visit_notification(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTimeFactory):
+    await hass.config.async_set_time_zone(TZ)
+    hass.config.language = "fr"
+    freezer.move_to(at(2026, 12, 9, 18, 0))  # mercredi soir : 14,50 €
+    calls = async_mock_service(hass, "notify", "mobile_app_pixel_10a")
+    entry = await _setup(hass, aioclient_mock)
+    await _options(hass, entry, [
+        ("abonnement", {"card_duration": "1", "card_start": "2026-12-01", "card_price": 17.0}),
+        ("presence", {"person": "person.jb", "radius": 100, "create_zones": True}),
+        ("notifications", {"notify_service": "notify.mobile_app_pixel_10a", "notify_time": "09:00:00",
+                           "expiry_message": "x", "notify_visit": True}),
+    ])
+    hass.states.async_set("person.jb", "BoulderBar Hannovergasse", {})
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+    assert calls[0].data["title"] == "Kletterkarte · Hannovergasse"
+    assert calls[0].data["message"] == "1 séance comptée · 14,50 € · 85 % de rentabilité"
+
+    # deuxième entrée le même jour : pas de séance, pas de notification
+    hass.states.async_set("person.jb", "not_home", {})
+    hass.states.async_set("person.jb", "BoulderBar Hannovergasse", {})
+    await hass.async_block_till_done()
+    assert len(calls) == 1 and val(hass, "number.kletterkarte_seances") == "1"
+
+    # message personnalisé ; le bouton compte toujours
+    await _options(hass, entry, [("notifications", {"notify_service": "notify.mobile_app_pixel_10a", "notify_time": "09:00:00",
+                                                    "expiry_message": "x", "notify_visit": True,
+                                                    "visit_message": "Séance {seances} – reste {reste}"})])
+    await hass.services.async_call("button", "press", {"entity_id": "button.kletterkarte_ajouter_une_seance"}, blocking=True)
+    await hass.async_block_till_done()
+    assert calls[-1].data["message"] == "Séance 2 – reste -12,00 €"
+    assert calls[-1].data["title"] == "Kletterkarte"

@@ -47,11 +47,10 @@
       },
       "presence": {
         "title": "Presence detection",
-        "description": "A visit is counted when the person enters a gym zone. The integration creates one Home Assistant zone per tracked gym so the Companion app reports the arrival; the GPS position is used as a fallback.",
+        "description": "A visit is counted when the person enters a gym zone, at most once per day (the “Add visit” button always counts). The integration creates one Home Assistant zone per tracked gym so the Companion app reports the arrival; the GPS position is used as a fallback.",
         "data": {
           "person": "Person",
           "radius": "Default radius",
-          "one_visit_per_day": "Max one GPS visit per day",
           "create_zones": "Create gym zones in Home Assistant (needed by the Companion app)"
         }
       },
@@ -74,8 +73,11 @@
         "data": {
           "notify_service": "Service (e.g. notify.mobile_app_pixel_10a)",
           "notify_time": "Send time on end date",
-          "expiry_message": "Message"
-        }
+          "expiry_message": "Expiry message",
+          "notify_visit": "Notify on every counted visit",
+          "visit_message": "Visit message (empty = default)"
+        },
+        "description": "Default message: “{default_message}”. Available variables: {variables}."
       },
       "init": {
         "title": "BoulderBar",

@@ -33,9 +33,9 @@ Manual: copy `custom_components/boulderbar` into your `config/custom_components/
 | Tracked gyms | Gyms exposed as capacity sensors |
 | Entry price & happy hour | Region (Wien & St. Pölten / Salzburg & Linz), category (adult, student, youth, child), optional price overrides, happy-hour end time (default 15:00), optional workday sensor to exclude public holidays |
 | Subscription | Duration (none, 1/3/6/12 months, Boulderticket, custom), start date, optional price override, optional end date, *new card* reset |
-| Presence detection | `person.*` entity, default radius, max one visit per day, create gym zones in Home Assistant |
+| Presence detection | `person.*` entity, default radius, create gym zones in Home Assistant. Automatic counting is limited to **one visit per day** (the manual button always counts) |
 | Gym coordinates | Map picker (position + radius) per gym, restore default |
-| Notifications | Notify service (e.g. `notify.mobile_app_pixel_10a`), send time on the end date, message |
+| Notifications | Notify service (e.g. `notify.mobile_app_pixel_10a`), expiry reminder (time + message), **notification on every counted visit** (e.g. *1 séance comptée · 14,50 € · 85 % de rentabilité*), customizable with `{salle}` `{prix}` `{seances}` `{rendement}` `{reste}` |
 
 Built-in coordinates are approximate — check them on the map once.
 

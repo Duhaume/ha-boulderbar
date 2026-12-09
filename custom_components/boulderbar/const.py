@@ -84,13 +84,22 @@ CONF_CARD_PRICE: Final = "card_price"
 CONF_CARD_END: Final = "card_end"
 CONF_PERSON: Final = "person"
 CONF_RADIUS: Final = "radius"
-CONF_ONE_PER_DAY: Final = "one_visit_per_day"
 CONF_NOTIFY: Final = "notify_service"
 CONF_NOTIFY_TIME: Final = "notify_time"
 CONF_EXPIRY_MESSAGE: Final = "expiry_message"
 CONF_GYM_COORDS: Final = "gym_coords"
 CONF_RESET: Final = "reset_counters"
 CONF_CREATE_ZONES: Final = "create_zones"
+CONF_NOTIFY_VISIT: Final = "notify_visit"
+CONF_VISIT_MESSAGE: Final = "visit_message"
+
+# Notification à chaque séance comptée. Variables : {salle} {prix} {seances} {rendement} {reste}
+VISIT_TITLES: Final = {"fr": "Kletterkarte · {salle}", "de": "Kletterkarte · {salle}", "en": "Kletterkarte · {salle}"}
+VISIT_MESSAGES: Final = {
+    "fr": "1 séance comptée · {prix} · {rendement} % de rentabilité",
+    "de": "1 Besuch gezählt · {prix} · {rendement} % Rendite",
+    "en": "1 visit counted · {prix} · {rendement} % return",
+}
 
 DEFAULTS: Final = {
     CONF_LOCATIONS: [],
@@ -99,7 +108,7 @@ DEFAULTS: Final = {
     CONF_HAPPY_UNTIL: "15:00:00",
     CONF_DURATION: "none",
     CONF_RADIUS: 100,
-    CONF_ONE_PER_DAY: True,
+    CONF_NOTIFY_VISIT: True,
     CONF_CREATE_ZONES: True,
     CONF_NOTIFY_TIME: "09:00:00",
     CONF_EXPIRY_MESSAGE: "Mist ! Dein Kletterabo ist abgelaufen !",

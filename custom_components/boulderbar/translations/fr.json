@@ -47,11 +47,10 @@
       },
       "presence": {
         "title": "Détection de présence",
-        "description": "Une séance est comptée quand la personne entre dans la zone d'une salle. L'intégration crée une zone Home Assistant par salle suivie, pour que l'app Companion signale l'arrivée ; la position GPS sert aussi de secours.",
+        "description": "Une séance est comptée quand la personne entre dans la zone d'une salle, une seule fois par jour (le bouton « Ajouter une séance » compte toujours). L'intégration crée une zone Home Assistant par salle suivie, pour que l'app Companion signale l'arrivée ; la position GPS sert aussi de secours.",
         "data": {
           "person": "Personne",
           "radius": "Rayon par défaut",
-          "one_visit_per_day": "Une seule séance par jour (GPS)",
           "create_zones": "Créer les zones des salles dans Home Assistant (nécessaire pour l'app Companion)"
         }
       },
@@ -74,8 +73,11 @@
         "data": {
           "notify_service": "Service (ex. notify.mobile_app_pixel_10a)",
           "notify_time": "Heure d'envoi le jour de fin",
-          "expiry_message": "Message"
-        }
+          "expiry_message": "Message d'expiration",
+          "notify_visit": "Notifier à chaque séance comptée",
+          "visit_message": "Message de séance (vide = message par défaut)"
+        },
+        "description": "Message par défaut : « {default_message} ». Variables utilisables : {variables}."
       },
       "init": {
         "title": "BoulderBar",

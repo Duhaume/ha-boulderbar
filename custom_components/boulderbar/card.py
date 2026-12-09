@@ -28,7 +28,8 @@ from .const import (
     CONF_HAPPY_UNTIL,
     CONF_NOTIFY,
     CONF_NOTIFY_TIME,
-    CONF_ONE_PER_DAY,
+    CONF_NOTIFY_VISIT,
+    CONF_VISIT_MESSAGE,
     CONF_PERSON,
     CONF_PRICE_HAPPY,
     CONF_PRICE_NORMAL,
@@ -44,6 +45,8 @@ from .const import (
     SINGLE_PRICES,
     STORAGE_KEY,
     STORAGE_VERSION,
+    VISIT_MESSAGES,
+    VISIT_TITLES,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -216,7 +219,9 @@ class KletterKarte:
     @callback
     def add_visit(self, source: str, gym: str | None = None) -> bool:
         today = dt_util.now().date()
-        if source == "gps" and self.opt[CONF_ONE_PER_DAY] and self.last_visit == today:
+        # Comptage automatique : une seule séance par jour (évite les faux positifs
+        # quand le GPS fait des allers-retours autour de la zone). Le bouton compte toujours.
+        if source == "gps" and self.last_visit == today:
             _LOGGER.debug("Séance déjà comptée aujourd'hui (%s ignorée)", gym)
             return False
         price = self.current_price()
@@ -233,7 +238,54 @@ class KletterKarte:
             },
         )
         self._changed()
+        if self.opt.get(CONF_NOTIFY_VISIT):
+            self.hass.async_create_task(self._async_notify_visit(gym, price))
         return True
+
+    def _lang(self) -> str:
+        lang = (self.hass.config.language or "en").split("-")[0]
+        return lang if lang in VISIT_MESSAGES else "en"
+
+    def _fmt_euro(self, value: float) -> str:
+        text = f"{value:.2f} €"
+        return text.replace(".", ",") if self._lang() in ("fr", "de") else text
+
+    def visit_notification(self, gym: str | None, price: float) -> tuple[str, str]:
+        """(titre, message) de la notification de séance comptée."""
+        lang = self._lang()
+        values = {
+            "salle": GYMS[gym].name if gym in GYMS else "",
+            "prix": self._fmt_euro(price),
+            "seances": self.visits,
+            "rendement": f"{self.rendement:.0f}",
+            "reste": self._fmt_euro(self.remaining),
+        }
+        template = self.opt.get(CONF_VISIT_MESSAGE) or VISIT_MESSAGES[lang]
+        try:
+            message = template.format(**values)
+        except (KeyError, IndexError, ValueError):
+            message = VISIT_MESSAGES[lang].format(**values)
+        title = VISIT_TITLES[lang].format(**values) if values["salle"] else "Kletterkarte"
+        return title, message
+
+    async def _async_notify_visit(self, gym: str | None, price: float) -> None:
+        title, message = self.visit_notification(gym, price)
+        await self._async_send(message, title)
+
+    async def _async_send(self, message: str, title: str | None = None) -> None:
+        target = (self.opt.get(CONF_NOTIFY) or "").strip()
+        if not target:
+            return
+        domain, _, service = target.partition(".")
+        if not service:
+            domain, service = "notify", domain
+        data: dict[str, Any] = {"message": message}
+        if title:
+            data["title"] = title
+        try:
+            await self.hass.services.async_call(domain, service, data)
+        except Exception:  # noqa: BLE001 — une notif ratée ne doit rien casser
+            _LOGGER.exception("Notification impossible via %s", target)
 
     @callback
     def reset_counters(self) -> None:
@@ -338,15 +390,4 @@ class KletterKarte:
 
     async def _async_expired(self, _now: datetime) -> None:
         self.hass.bus.async_fire(EVENT_EXPIRED, {"visits": self.visits, "rendement": self.rendement})
-        target = (self.opt.get(CONF_NOTIFY) or "").strip()
-        if not target:
-            return
-        domain, _, service = target.partition(".")
-        if not service:
-            domain, service = "notify", domain
-        try:
-            await self.hass.services.async_call(
-                domain, service, {"message": self.opt[CONF_EXPIRY_MESSAGE]}
-            )
-        except Exception:  # noqa: BLE001 — une notif ratée ne doit rien casser
-            _LOGGER.exception("Notification d'expiration impossible via %s", target)
+        await self._async_send(self.opt[CONF_EXPIRY_MESSAGE])

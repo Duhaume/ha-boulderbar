@@ -47,11 +47,10 @@
       },
       "presence": {
         "title": "Anwesenheit",
-        "description": "Ein Besuch wird gezählt, wenn die Person die Zone einer Halle betritt. Die Integration legt pro Halle eine Home-Assistant-Zone an, damit die Companion-App die Ankunft meldet; die GPS-Position dient als Rückfall.",
+        "description": "Ein Besuch wird gezählt, wenn die Person die Zone einer Halle betritt – höchstens einmal pro Tag (der Button „Besuch hinzufügen“ zählt immer). Die Integration legt pro Halle eine Home-Assistant-Zone an, damit die Companion-App die Ankunft meldet; die GPS-Position dient als Rückfall.",
         "data": {
           "person": "Person",
           "radius": "Standardradius",
-          "one_visit_per_day": "Max. ein GPS-Besuch pro Tag",
           "create_zones": "Hallen-Zonen in Home Assistant anlegen (für die Companion-App nötig)"
         }
       },
@@ -74,8 +73,11 @@
         "data": {
           "notify_service": "Dienst (z. B. notify.mobile_app_pixel_10a)",
           "notify_time": "Uhrzeit am Ablauftag",
-          "expiry_message": "Nachricht"
-        }
+          "expiry_message": "Nachricht bei Ablauf",
+          "notify_visit": "Bei jedem gezählten Besuch benachrichtigen",
+          "visit_message": "Besuchsnachricht (leer = Standard)"
+        },
+        "description": "Standardnachricht: „{default_message}“. Verfügbare Variablen: {variables}."
       },
       "init": {
         "title": "BoulderBar",
