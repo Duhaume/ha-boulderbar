@@ -4,7 +4,7 @@ Custom integration for the Austrian [BoulderBar](https://boulderbar.net) climbin
 
 - **Live capacity** of the gyms you pick (one sensor per gym, polled every 5 min).
 - **Kletterkarte tracker**: current entry price (regular / happy hour), subscription price (1/3/6/12 months, Boulderticket or custom), start/end dates, visits, accumulated value, return on the card, remaining amount to break even, cost per visit, phone notification on expiry.
-- **Built-in gym coordinates**: visits are counted automatically from the tracked person's GPS position — no HA zones needed.
+- **Gym zones created automatically**: one Home Assistant zone per tracked gym (`zone.boulderbar_<gym>`), kept in sync with the coordinates. Entering one counts a visit; the GPS position is a fallback.
 - Official price list (boulderbar.net, valid since 1 Aug 2026) built in, every price overridable.
 
 ## Installation
@@ -33,11 +33,15 @@ Manual: copy `custom_components/boulderbar` into your `config/custom_components/
 | Tracked gyms | Gyms exposed as capacity sensors |
 | Entry price & happy hour | Region (Wien & St. Pölten / Salzburg & Linz), category (adult, student, youth, child), optional price overrides, happy-hour end time (default 15:00), optional workday sensor to exclude public holidays |
 | Subscription | Duration (none, 1/3/6/12 months, Boulderticket, custom), start date, optional price override, optional end date, *new card* reset |
-| Presence detection | `person.*` entity, default radius, max one GPS visit per day |
+| Presence detection | `person.*` entity, default radius, max one visit per day, create gym zones in Home Assistant |
 | Gym coordinates | Map picker (position + radius) per gym, restore default |
 | Notifications | Notify service (e.g. `notify.mobile_app_pixel_10a`), send time on the end date, message |
 
 Built-in coordinates are approximate — check them on the map once.
+
+### Why real zones?
+
+The Companion app only reports your location promptly when you enter or leave a **Home Assistant zone** (geofencing). Without a zone at the gym, the phone may not send any position while you are there, so the visit would be missed. The integration therefore creates the zones itself (option enabled by default) and removes them when the integration is deleted. Zones you created yourself near a gym are recognized too.
 
 ## Entities
 

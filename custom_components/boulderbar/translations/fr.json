@@ -47,11 +47,12 @@
       },
       "presence": {
         "title": "Détection de présence",
-        "description": "Une séance est comptée quand la personne entre dans le rayon d'une salle (coordonnées GPS intégrées).",
+        "description": "Une séance est comptée quand la personne entre dans la zone d'une salle. L'intégration crée une zone Home Assistant par salle suivie, pour que l'app Companion signale l'arrivée ; la position GPS sert aussi de secours.",
         "data": {
           "person": "Personne",
           "radius": "Rayon par défaut",
-          "one_visit_per_day": "Une seule séance par jour (GPS)"
+          "one_visit_per_day": "Une seule séance par jour (GPS)",
+          "create_zones": "Créer les zones des salles dans Home Assistant (nécessaire pour l'app Companion)"
         }
       },
       "coordonnees": {

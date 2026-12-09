@@ -47,11 +47,12 @@
       },
       "presence": {
         "title": "Presence detection",
-        "description": "A visit is counted when the person enters a gym's radius (built-in GPS coordinates).",
+        "description": "A visit is counted when the person enters a gym zone. The integration creates one Home Assistant zone per tracked gym so the Companion app reports the arrival; the GPS position is used as a fallback.",
         "data": {
           "person": "Person",
           "radius": "Default radius",
-          "one_visit_per_day": "Max one GPS visit per day"
+          "one_visit_per_day": "Max one GPS visit per day",
+          "create_zones": "Create gym zones in Home Assistant (needed by the Companion app)"
         }
       },
       "coordonnees": {

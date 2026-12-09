@@ -15,6 +15,7 @@ from .const import (
     CONF_CARD_END,
     CONF_CARD_PRICE,
     CONF_CATEGORY,
+    CONF_CREATE_ZONES,
     CONF_DURATION,
     CONF_EXPIRY_MESSAGE,
     CONF_GYM_COORDS,
@@ -255,6 +256,7 @@ class BoulderBarOptionsFlow(OptionsFlow):
                         )
                     ),
                     vol.Required(CONF_ONE_PER_DAY, default=o[CONF_ONE_PER_DAY]): sel.BooleanSelector(),
+                    vol.Required(CONF_CREATE_ZONES, default=o[CONF_CREATE_ZONES]): sel.BooleanSelector(),
                 }
             ),
         )

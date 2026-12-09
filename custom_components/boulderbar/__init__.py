@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from .card import KletterKarte
 from .const import CONF_LOCATIONS, DEFAULTS
 from .coordinator import BoulderBarCoordinator
+from .zones import async_remove_zones, async_sync_zones
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
 
@@ -27,6 +28,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoulderBarConfigEntry) -
     opts = {**DEFAULTS, **entry.data, **entry.options}
     coordinator = BoulderBarCoordinator(hass, entry, list(opts.get(CONF_LOCATIONS, [])))
     await coordinator.async_config_entry_first_refresh()
+
+    await async_sync_zones(hass, entry)
 
     card = KletterKarte(hass, entry)
     await card.async_load()
@@ -47,3 +50,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: BoulderBarConfigEntry) 
 
 async def _async_reload(hass: HomeAssistant, entry: BoulderBarConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: BoulderBarConfigEntry) -> None:
+    """Suppression de l'intégration : on retire aussi les zones des salles."""
+    await async_remove_zones(hass, entry)

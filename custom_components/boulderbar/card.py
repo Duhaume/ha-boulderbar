@@ -49,7 +49,11 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 # Tolérance max ajoutée au rayon selon la précision GPS (m)
-MAX_ACCURACY_BONUS = 100
+MAX_ACCURACY_BONUS = 150
+# Distance max entre le centre d'une zone HA et une salle pour l'y rattacher (m)
+ZONE_MATCH_DISTANCE = 400
+# États de personne qui ne sont pas des zones
+NON_ZONE_STATES = {"home", "not_home", "unknown", "unavailable"}
 
 
 def add_months(start: date, months: int) -> date:
@@ -250,9 +254,35 @@ class KletterKarte:
 
     # ------------------------------------------------------------------ présence
     def gym_at(self, state: State | None) -> str | None:
-        """Salle dans laquelle se trouve la personne, d'après ses coordonnées GPS."""
+        """Salle où se trouve la personne : d'abord par sa zone HA, sinon par ses coordonnées GPS."""
         if state is None:
             return None
+        return self._gym_from_zone(state) or self._gym_from_gps(state)
+
+    def _nearest_gym(self, lat: float, lon: float, max_dist: float | None) -> str | None:
+        best: tuple[float, str] | None = None
+        for gym_id in GYMS:
+            g_lat, g_lon, radius = gym_coords(self.opt, gym_id)
+            dist = distance(lat, lon, g_lat, g_lon)
+            limit = radius if max_dist is None else max_dist
+            if dist is not None and dist <= limit and (best is None or dist < best[0]):
+                best = (dist, gym_id)
+        return best[1] if best else None
+
+    def _gym_from_zone(self, state: State) -> str | None:
+        """La personne est dans une zone HA proche d'une salle (zones créées par
+        l'intégration, ou zones existantes de l'utilisateur)."""
+        if state.state in NON_ZONE_STATES:
+            return None
+        for zone in self.hass.states.async_all("zone"):
+            if zone.name != state.state:
+                continue
+            lat, lon = zone.attributes.get("latitude"), zone.attributes.get("longitude")
+            if lat is not None and lon is not None:
+                return self._nearest_gym(float(lat), float(lon), ZONE_MATCH_DISTANCE)
+        return None
+
+    def _gym_from_gps(self, state: State) -> str | None:
         lat, lon = state.attributes.get("latitude"), state.attributes.get("longitude")
         if lat is None or lon is None:
             return None

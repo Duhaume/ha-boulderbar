@@ -139,3 +139,50 @@ async def test_abonnement_validation(hass, aioclient_mock):
     assert r["type"] == "form" and r["errors"] == {"card_price": "price_required"}
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"card_duration": "6"})
     assert r["errors"] == {"card_start": "start_required"}
+
+
+async def test_zones(hass: HomeAssistant, aioclient_mock, freezer: FrozenDateTimeFactory):
+    await hass.config.async_set_time_zone(TZ)
+    freezer.move_to(at(2026, 12, 9, 18, 0))
+    entry = await _setup(hass, aioclient_mock)
+
+    # zones créées pour les salles suivies
+    z = hass.states.get("zone.boulderbar_hannovergasse")
+    assert z is not None and z.attributes["latitude"] == HANNO.latitude
+    assert hass.states.get("zone.boulderbar_hauptbahnhof") is not None
+    assert hass.states.get("zone.boulderbar_seestadt") is None
+
+    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True, "create_zones": True})])
+
+    # l'app Companion met la personne dans la zone (sans coordonnées précises) -> séance
+    hass.states.async_set("person.jb", "BoulderBar Hauptbahnhof", {"gps_accuracy": 800})
+    await hass.async_block_till_done()
+    assert val(hass, "binary_sensor.kletterkarte_a_la_salle") == "on"
+    assert hass.states.get("binary_sensor.kletterkarte_a_la_salle").attributes["salle"] == "Hauptbahnhof"
+    assert val(hass, "number.kletterkarte_seances") == "1"
+
+    # ancienne zone de l'utilisateur, proche d'une salle -> reconnue aussi
+    hass.states.async_set("person.jb", "not_home", {})
+    hass.states.async_set("zone.ma_salle", "0", {"friendly_name": "Ma salle", "latitude": HANNO.latitude + 0.001, "longitude": HANNO.longitude, "radius": 80})
+    freezer.move_to(at(2026, 12, 10, 18, 0))
+    hass.states.async_set("person.jb", "Ma salle", {})
+    await hass.async_block_till_done()
+    assert val(hass, "number.kletterkarte_seances") == "2"
+
+    # coordonnées modifiées -> zone déplacée
+    await _options(hass, entry, [("coordonnees", [{"gym": "262"}, {"location": {"latitude": 48.2320, "longitude": 16.3680, "radius": 120}}])])
+    z = hass.states.get("zone.boulderbar_hannovergasse")
+    assert z.attributes["latitude"] == 48.232 and z.attributes["radius"] == 120
+
+    # salle retirée -> zone supprimée ; option désactivée -> plus aucune zone
+    await _options(hass, entry, [("salles", {"locations": ["262"]})])
+    assert hass.states.get("zone.boulderbar_hauptbahnhof") is None
+    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True, "create_zones": False})])
+    assert hass.states.get("zone.boulderbar_hannovergasse") is None
+
+    # suppression de l'intégration -> zones retirées
+    await _options(hass, entry, [("presence", {"person": "person.jb", "radius": 100, "one_visit_per_day": True, "create_zones": True})])
+    assert hass.states.get("zone.boulderbar_hannovergasse") is not None
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("zone.boulderbar_hannovergasse") is None

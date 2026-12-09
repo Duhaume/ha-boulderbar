@@ -90,6 +90,7 @@ CONF_NOTIFY_TIME: Final = "notify_time"
 CONF_EXPIRY_MESSAGE: Final = "expiry_message"
 CONF_GYM_COORDS: Final = "gym_coords"
 CONF_RESET: Final = "reset_counters"
+CONF_CREATE_ZONES: Final = "create_zones"
 
 DEFAULTS: Final = {
     CONF_LOCATIONS: [],
@@ -99,6 +100,7 @@ DEFAULTS: Final = {
     CONF_DURATION: "none",
     CONF_RADIUS: 100,
     CONF_ONE_PER_DAY: True,
+    CONF_CREATE_ZONES: True,
     CONF_NOTIFY_TIME: "09:00:00",
     CONF_EXPIRY_MESSAGE: "Mist ! Dein Kletterabo ist abgelaufen !",
     CONF_GYM_COORDS: {},
