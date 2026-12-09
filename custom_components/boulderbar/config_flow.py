@@ -3,7 +3,10 @@ from __future__ import annotations
 
 from typing import Any
 
-import voluptuous as vol
+try:  # Home Assistant 2026.12+ : probatio remplace voluptuous (même API)
+    import probatio as vol
+except ImportError:  # versions précédentes
+    import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback

@@ -9,7 +9,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.components.zone import DATA_ZONE_STORAGE_COLLECTION
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
@@ -23,6 +22,20 @@ ZONE_ICON = "mdi:map-marker-radius"
 ZONE_PREFIX = "BoulderBar"
 
 
+def zone_collection(hass: HomeAssistant) -> Any | None:
+    """Collection des zones créées depuis l'UI.
+
+    Home Assistant la range sous hass.data["zone"] : directement jusqu'à 2026.2,
+    dans un objet ZoneData (attribut storage_collection) ensuite. On gère les deux
+    sans importer de nom interne, qui change d'une version à l'autre.
+    """
+    data = hass.data.get("zone")
+    collection = getattr(data, "storage_collection", data)
+    if collection is None or not hasattr(collection, "async_create_item"):
+        return None
+    return collection
+
+
 def zone_name(gym_id: str) -> str:
     return f"{ZONE_PREFIX} {GYMS[gym_id].name}"
 
@@ -33,7 +46,7 @@ def _store(hass: HomeAssistant, entry: ConfigEntry) -> Store[dict[str, str]]:
 
 async def async_sync_zones(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Crée / met à jour / supprime les zones selon les options."""
-    collection = hass.data.get(DATA_ZONE_STORAGE_COLLECTION)
+    collection = zone_collection(hass)
     if collection is None:
         _LOGGER.warning("Composant zone indisponible : zones des salles non créées")
         return
@@ -74,7 +87,7 @@ async def async_sync_zones(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def async_remove_zones(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Supprime les zones créées par l'intégration (suppression de l'entrée)."""
-    collection = hass.data.get(DATA_ZONE_STORAGE_COLLECTION)
+    collection = zone_collection(hass)
     store = _store(hass, entry)
     known: dict[str, str] = await store.async_load() or {}
     if collection is not None:

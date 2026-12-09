@@ -221,3 +221,19 @@ async def test_visit_notification(hass: HomeAssistant, aioclient_mock, freezer: 
     await hass.async_block_till_done()
     assert calls[-1].data["message"] == "Séance 2 – reste -12,00 €"
     assert calls[-1].data["title"] == "Kletterkarte"
+
+
+def test_zone_collection_layouts():
+    """Structure de hass.data["zone"] avant et après la réorganisation de HA."""
+    from types import SimpleNamespace
+
+    from custom_components.boulderbar.zones import zone_collection
+
+    class Coll:
+        async def async_create_item(self, data):  # pragma: no cover
+            return data
+
+    coll = Coll()
+    assert zone_collection(SimpleNamespace(data={"zone": coll})) is coll  # <= 2026.2
+    assert zone_collection(SimpleNamespace(data={"zone": SimpleNamespace(storage_collection=coll)})) is coll  # récent
+    assert zone_collection(SimpleNamespace(data={})) is None
